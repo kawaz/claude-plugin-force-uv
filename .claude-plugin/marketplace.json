@@ -1,0 +1,16 @@
+{
+  "name": "force-uv",
+  "owner": { "name": "kawaz" },
+  "metadata": {
+    "description": "Suggests using UV instead of pip/pipx/venv commands in Bash tool calls",
+    "version": "0.2.3",
+    "license": "MIT"
+  },
+  "plugins": [
+    {
+      "name": "force-uv",
+      "description": "PreToolUse(Bash) hook that intercepts pip/pipx/venv commands and suggests uv alternatives",
+      "source": "./"
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "name": "force-uv",
+  "description": "Suggests using UV instead of pip/pipx/venv commands in Bash tool calls",
+  "version": "0.2.3",
+  "author": { "name": "kawaz" },
+  "license": "MIT",
+  "repository": "https://github.com/kawaz/claude-plugin-force-uv"
+}
