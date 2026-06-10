@@ -7,15 +7,18 @@ import "package://pkg.pkl-lang.org/github.com/kawaz/pkf-tasks/pkf-tasks@3.0.3#/a
 
 local lintShell: Task = new {
   name = "lint:shell"
-  description = "bash -n on hooks/*.sh"
+  description = "shellcheck on hooks/*.sh + tests/*.sh"
   visibility = "internal"
-  inputs { "hooks/*.sh" }
+  inputs {
+    "hooks/*.sh"
+    "tests/*.sh"
+  }
   cmd =
     """
     set -euo pipefail
-    for f in hooks/*.sh; do
+    for f in hooks/*.sh tests/*.sh; do
       [ -f "$f" ] || continue
-      bash -n "$f"
+      shellcheck "$f"
     done
     """
 }
@@ -61,11 +64,36 @@ local lint: Task = new {
   deps { lintShell; lintJson; lintPkl }
 }
 
+local test: Task = new {
+  name = "test"
+  description = "force-uv.sh block/pass/fail-open + /.venv/ PATH 判定テスト"
+  inputs {
+    "hooks/*.sh"
+    "tests/*.sh"
+  }
+  cmd = "bash tests/force-uv.test.sh"
+}
+
+local validate: Task = new {
+  name = "validate"
+  description = "claude plugin validate (marketplace 自己宣言含む)"
+  cache = false
+  cmd = "claude plugin validate ."
+}
+
+local ci: Task = new {
+  name = "ci"
+  description = "CI とローカルの検査範囲を一致させる単一エントリ (lint + test + validate)"
+  cache = false
+  deps { lint; test; validate }
+}
+
 local push: Task = (kawaz.vcs.push) {
   name = "push"
-  description = "push with lint + migration check"
+  description = "push with lint + test + migration check"
   deps {
     lint
+    test
     kawaz.migrate.checkPkfTasks
     kawaz.migrate.checkPkfire
   }
@@ -90,7 +118,10 @@ tasks {
   default
   list
   push
+  ci
   lint
+  test
+  validate
   lintShell
   lintJson
   lintPkl

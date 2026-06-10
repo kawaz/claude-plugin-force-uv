@@ -1,0 +1,34 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+      - name: Install pkl
+        run: |
+          PKL_VERSION=0.31.1
+          curl -fsSL -o /usr/local/bin/pkl \
+            "https://github.com/apple/pkl/releases/download/${PKL_VERSION}/pkl-linux-amd64"
+          chmod +x /usr/local/bin/pkl
+          pkl --version
+      - name: Install pkf (pkfire task runner)
+        run: |
+          go install github.com/mizchi/pkfire/cmd/pkf@v0.10.0
+          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+      - name: Install shellcheck
+        run: sudo apt-get update && sudo apt-get install -y shellcheck jq
+      - name: Install Claude Code via bun (for `claude plugin validate`)
+        run: |
+          bun add -g @anthropic-ai/claude-code
+          echo "$(bun pm bin -g)" >> "$GITHUB_PATH"
+      - run: pkf run ci

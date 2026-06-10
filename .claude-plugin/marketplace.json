@@ -3,7 +3,7 @@
   "owner": { "name": "kawaz" },
   "metadata": {
     "description": "Suggests using UV instead of pip/pipx/venv commands in Bash tool calls",
-    "version": "0.2.3",
+    "version": "0.2.4",
     "license": "MIT"
   },
   "plugins": [
